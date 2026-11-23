@@ -129,5 +129,10 @@ FROM backend-deps AS final
 COPY --from=test /usr/local/app/pytest.ini ./
 COPY backend/src ./src
 COPY --from=client-build /usr/local/app/dist ./src/static
+# 비루트 사용자로 실행 (Kubernetes runAsNonRoot 대응) — SQLite 기본 경로 /etc/todos 도 넘겨 줌
+RUN useradd --uid 10001 --create-home app \
+    && mkdir -p /etc/todos && chown app:app /etc/todos
+USER 10001
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/greeting', timeout=2)" || exit 1
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "3000"]
