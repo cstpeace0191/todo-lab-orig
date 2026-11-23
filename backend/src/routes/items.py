@@ -1,5 +1,5 @@
 import uuid
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Response, status
 from ..models import Item, ItemCreate, ItemUpdate
 from .. import persistence as db
@@ -9,8 +9,11 @@ router = APIRouter(tags=["items"])
 
 @router.get("/api/items", response_model=List[Item])
 @router.get("/items", response_model=List[Item], include_in_schema=False)
-async def get_items():
+async def get_items(completed: Optional[bool] = None):
+    """완료 여부로 필터링: /api/items?completed=true|false (생략 시 전체)"""
     items = await db.get_items()
+    if completed is not None:
+        items = [item for item in items if item["completed"] == completed]
     return sorted(items, key=lambda item: item["completed"])  # 미완료 항목 먼저
 
 
