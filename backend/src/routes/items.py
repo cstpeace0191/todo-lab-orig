@@ -11,7 +11,7 @@ router = APIRouter(tags=["items"])
 @router.get("/items", response_model=List[Item], include_in_schema=False)
 async def get_items():
     items = await db.get_items()
-    return items
+    return sorted(items, key=lambda item: item["completed"])  # 미완료 항목 먼저
 
 
 @router.post("/api/items", response_model=Item, status_code=status.HTTP_200_OK)
